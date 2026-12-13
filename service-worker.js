@@ -2,7 +2,7 @@ const CACHE_NAME = '2048-cache-v1';
 const urlsToCache = [
   './',
   './index.html',
-  './logo.jpg',
+  './logo.png',
   './logo-192x192.png',
   './manifest.json'
 ];
