@@ -3,9 +3,9 @@ const urlsToCache = [
   '/',
   '/index.html',
   '/style.css',
-  '/logo.jpg', // Якщо використовуєте його для іконок
-  '/logo.jpg', // Якщо створили
-  '/logo.jpg', // Якщо створили
+  '/logo.png', // Якщо використовуєте його для іконок
+  '/logo.png', // Якщо створили
+  '/logo.png', // Якщо створили
   'https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap'
   // Додайте всі інші ресурси, які сайт потребує для офлайн роботи
 ];
