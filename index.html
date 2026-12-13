@@ -2,96 +2,585 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <link rel="manifest" href="./manifest.json">
-    <link rel="apple-touch-icon" href="./logo-192x192.png">
-    <link rel="icon" href="logo.jpg" type="image/png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./logo-192x192.png">
+  <link rel="icon" href="logo.png" type="image/png">
   <title>NoneUp 2048 Game</title>
   <style>
     :root {
       --tile-size: min(20vw, 100px);
       --gap-size: calc(var(--tile-size) / 10);
-      --border-radius: calc(var(--tile-size) / 10);
-      --bg-color: #121212;
-      --text-color: #e0e0e0;
-      --grid-bg: #1e1e1e;
-      --tile-bg: #2d2d2d;
-      --button-bg: #3a3a3a;
-      --button-hover: #4a4a4a;
-      --score-bg: #252525;
-      --game-over-bg: rgba(30, 30, 30, 0.9);
+      --border-radius: calc(var(--tile-size) / 8);
+      --bg-color: #0e0e11;
+      --surface-color: #16161b;
+      --text-color: #ececf1;
+      --muted-text: #9a9aa8;
+      --grid-bg: #18181f;
+      --tile-bg: #24242e;
+      --button-bg: #262632;
+      --button-hover: #333343;
+      --accent-color: #9c4dcc;
+      --accent-soft: rgba(156, 77, 204, 0.22);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --score-bg: #17171e;
+      --game-over-bg: rgba(16, 16, 22, 0.92);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.6);
     }
-    * { box-sizing: border-box; font-family: 'Arial Rounded MT Bold', 'Arial', sans-serif; user-select: none; margin: 0; padding: 0; }
-    body { margin: 0; background: var(--bg-color); display: flex; justify-content: center; align-items: center; min-height: 100vh; flex-direction: column; color: var(--text-color); overflow: hidden; }
-    .game-container { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 20px; width: 100%; max-width: 500px; }
-    .header { display: flex; justify-content: space-between; width: 100%; align-items: center; }
-    h1 { font-size: 3.5em; margin: 0; color: var(--text-color); }
-    .scores { display: flex; gap: 10px; }
-    .score-box { background: var(--score-bg); color: var(--text-color); padding: 10px 15px; border-radius: var(--border-radius); text-align: center; min-width: 80px; }
-    .score-title { font-size: 0.9em; opacity: 0.8; }
-    .score-value { font-size: 1.5em; font-weight: bold; }
-    .controls { display: flex; gap: 10px; width: 100%; }
-    .right-buttons { display: flex; flex: 1; gap: 10px; }
-    #newsBtn { flex: 0.5; }
-    #settingsBtn { flex: 0.5; background-color: var(--button-bg); color: var(--text-color); border: none; border-radius: var(--border-radius); cursor: pointer; font-weight: bold; transition: all 0.2s; }
-    #settingsBtn:hover { background-color: var(--button-hover); }
-    button { flex: 1; padding: 12px 0; font-size: 1.1em; border: none; border-radius: var(--border-radius); background-color: var(--button-bg); color: var(--text-color); cursor: pointer; font-weight: bold; transition: all 0.2s; }
-    button:hover { background-color: var(--button-hover); }
-    button:active { transform: scale(0.98); }
-    #grid { display: grid; grid-template-columns: repeat(4, var(--tile-size)); grid-template-rows: repeat(4, var(--tile-size)); gap: var(--gap-size); background-color: var(--grid-bg); padding: var(--gap-size); border-radius: var(--border-radius); position: relative; width: calc(4 * var(--tile-size) + 5 * var(--gap-size)); }
-    .tile { width: var(--tile-size); height: var(--tile-size); background: var(--tile-bg); display: flex; justify-content: center; align-items: center; font-size: 2em; font-weight: bold; color: var(--text-color); border-radius: calc(var(--border-radius) / 2); transition: all 0.15s ease-in-out; position: relative; z-index: 1; }
-    .tile[data-value="2"] { background: #2e2d40; color: #d0d0ff; }
-    .tile[data-value="4"] { background: #2d2a4a; color: #d0d0ff; }
-    .tile[data-value="8"] { background: #3a2a5a; color: #d0d0ff; }
-    .tile[data-value="16"] { background: #4a2a6a; color: #d0d0ff; }
-    .tile[data-value="32"] { background: #5a2a7a; color: #d0d0ff; }
-    .tile[data-value="64"] { background: #6a2a8a; color: #d0d0ff; }
-    .tile[data-value="128"] { background: #3a4a8a; color: #d0d0ff; font-size: 1.8em; }
-    .tile[data-value="256"] { background: #2a5a9a; color: #d0d0ff; font-size: 1.8em; }
-    .tile[data-value="512"] { background: #2a6aaa; color: #d0d0ff; font-size: 1.8em; }
-    .tile[data-value="1024"] { background: #2a7aba; color: #d0d0ff; font-size: 1.5em; }
-    .tile[data-value="2048"] { background: #2a8aca; color: #d0d0ff; font-size: 1.5em; }
-    .tile[data-value="4096"] { background: #2a9adb; color: #ffffff; font-size: 1.4em; }
-    .tile[data-value="8192"] { background: #2aabd0; color: #ffffff; font-size: 1.3em; }
-    .tile[data-value="16384"] { background: #2abdb0; color: #ffffff; font-size: 1.2em; }
-    .tile[data-value="32768"] { background: #2ace90; color: #ffffff; font-size: 1.1em; }
-    .tile[data-value="65536"] { background: #2ae070; color: #ffffff; font-size: 1em; }
-    .game-over { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--game-over-bg); z-index: 10; display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: var(--border-radius); opacity: 0; pointer-events: none; transition: opacity 0.3s; }
-    .game-over.show { opacity: 1; pointer-events: all; }
-    .game-over h2 { font-size: 3em; margin-bottom: 20px; color: var(--text-color); text-align: center; }
-    .lose-message { color: #6a2a8a; }
-    .game-over button { padding: 15px 30px; font-size: 1.2em; }
-    .center-message { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 4em; font-weight: bold; z-index: 5; opacity: 0; transition: opacity 0.3s; pointer-events: none; text-shadow: 0 0 10px rgba(0,0,0,0.5); }
-    .center-message.show { opacity: 1; }
-    @media (max-width: 500px) { :root { --tile-size: 20vw; } h1 { font-size: 2.5em; } .score-box { padding: 8px 10px; min-width: 70px; } .score-value { font-size: 1.2em; } .center-message { font-size: 3em; } }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', 'Segoe UI', 'Arial Rounded MT Bold', Arial, sans-serif;
+      user-select: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 50% -10%, rgba(156, 77, 204, 0.14), transparent 55%),
+        var(--bg-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      flex-direction: column;
+      color: var(--text-color);
+      overflow: hidden;
+    }
+
+    .game-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h1 {
+      font-size: 3.2em;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      color: var(--text-color);
+      line-height: 1;
+    }
+
+    .scores {
+      display: flex;
+      gap: 10px;
+    }
+
+    .score-box {
+      background: var(--score-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-color);
+      padding: 9px 14px;
+      border-radius: var(--border-radius);
+      text-align: center;
+      min-width: 82px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .score-title {
+      font-size: 0.72em;
+      letter-spacing: 0.08em;
+      color: var(--muted-text);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .score-value {
+      font-size: 1.45em;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .right-buttons {
+      display: flex;
+      flex: 1;
+      gap: 10px;
+    }
+
+    #newsBtn {
+      flex: 0.5;
+    }
+
+    #settingsBtn {
+      flex: 0.5;
+      background-color: var(--button-bg);
+      color: var(--text-color);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      font-weight: 700;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    #settingsBtn:hover {
+      background-color: var(--button-hover);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    button {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 1em;
+      letter-spacing: 0.01em;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--border-radius);
+      background-color: var(--button-bg);
+      color: var(--text-color);
+      cursor: pointer;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    button:hover {
+      background-color: var(--button-hover);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    #newGameBtn {
+      background: linear-gradient(135deg, #7e3bb0, #5b2885);
+      border-color: rgba(186, 125, 235, 0.35);
+      color: #ffffff;
+    }
+
+    #newGameBtn:hover {
+      background: linear-gradient(135deg, #8e46c4, #693099);
+    }
+
+    #grid {
+      display: grid;
+      grid-template-columns: repeat(4, var(--tile-size));
+      grid-template-rows: repeat(4, var(--tile-size));
+      gap: var(--gap-size);
+      background-color: var(--grid-bg);
+      border: 1px solid var(--border-subtle);
+      padding: var(--gap-size);
+      border-radius: calc(var(--border-radius) + 4px);
+      position: relative;
+      width: calc(4 * var(--tile-size) + 5 * var(--gap-size) + 2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .tile {
+      width: var(--tile-size);
+      height: var(--tile-size);
+      background: var(--tile-bg);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.9em;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-color);
+      border-radius: calc(var(--border-radius) * 0.75);
+      transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tile.new-tile {
+      animation: tilePop 0.16s ease-out;
+    }
+
+    @keyframes tilePop {
+      0% { transform: scale(0.84); opacity: 0.7; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .tile[data-value="2"] { background: #262538; color: #dcdcfc; }
+    .tile[data-value="4"] { background: #2c2848; color: #e2e0ff; }
+    .tile[data-value="8"] { background: #3b285c; color: #f0e8ff; }
+    .tile[data-value="16"] { background: #4d2a6e; color: #f7efff; }
+    .tile[data-value="32"] { background: #602c80; color: #ffffff; }
+    .tile[data-value="64"] { background: #732f91; color: #ffffff; box-shadow: 0 0 14px rgba(156, 77, 204, 0.25); }
+    .tile[data-value="128"] { background: #374b8c; color: #ffffff; font-size: 1.7em; box-shadow: 0 0 16px rgba(79, 114, 219, 0.28); }
+    .tile[data-value="256"] { background: #295c9e; color: #ffffff; font-size: 1.7em; box-shadow: 0 0 16px rgba(58, 122, 204, 0.3); }
+    .tile[data-value="512"] { background: #236dae; color: #ffffff; font-size: 1.7em; box-shadow: 0 0 18px rgba(48, 145, 224, 0.32); }
+    .tile[data-value="1024"] { background: #207ec0; color: #ffffff; font-size: 1.45em; box-shadow: 0 0 20px rgba(42, 168, 235, 0.35); }
+    .tile[data-value="2048"] { background: #1d90cf; color: #ffffff; font-size: 1.45em; box-shadow: 0 0 24px rgba(45, 190, 240, 0.42); }
+    .tile[data-value="4096"] { background: #1ea1d6; color: #ffffff; font-size: 1.35em; }
+    .tile[data-value="8192"] { background: #20b2c8; color: #ffffff; font-size: 1.25em; }
+    .tile[data-value="16384"] { background: #22c2b4; color: #ffffff; font-size: 1.15em; }
+    .tile[data-value="32768"] { background: #26cf96; color: #ffffff; font-size: 1.05em; }
+    .tile[data-value="65536"] { background: #2cd977; color: #0b140f; font-size: 0.98em; }
+
+    .game-over {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--game-over-bg);
+      backdrop-filter: blur(4px);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border-radius: calc(var(--border-radius) + 4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .game-over.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .game-over h2 {
+      font-size: 2.7em;
+      margin-bottom: 18px;
+      color: var(--text-color);
+      text-align: center;
+    }
+
+    .lose-message {
+      color: #c084fc;
+    }
+
+    .game-over button {
+      flex: initial;
+      padding: 13px 28px;
+      font-size: 1.1em;
+    }
+
+    .center-message {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.92);
+      font-size: 3.4em;
+      font-weight: 900;
+      z-index: 5;
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.75);
+    }
+
+    .center-message.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    @media (max-width: 500px) {
+      :root { --tile-size: 20vw; }
+      h1 { font-size: 2.35em; }
+      .score-box { padding: 8px 10px; min-width: 70px; }
+      .score-value { font-size: 1.2em; }
+      .center-message { font-size: 2.6em; }
+    }
 
     /* Modal styles (unified) */
-    .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); justify-content: center; align-items: center; }
-    .modal-content { background-color: var(--bg-color); color: var(--text-color); margin: 10% auto; padding: 25px 30px; border-radius: var(--border-radius); width: 90%; max-width: 500px; box-shadow: 0 0 25px rgba(0, 0, 0, 0.3); animation: popUp 0.25s ease; position: relative; }
-    .modal-header { display:flex; justify-content: space-between; align-items:center; margin-bottom:10px; }
-    .close { position: absolute; top: 10px; right: 15px; font-size: 1.5em; cursor: pointer; color: var(--text-color); width: 30px; height: 30px; display: flex; justify-content: center; align-items: center; border-radius: 50%; background-color: var(--button-bg); transition: background-color 0.2s; }
-    .close:hover { background-color: var(--button-hover); }
-    .modal-button { display:block; width:100%; margin:10px 0; padding:12px; border-radius: var(--border-radius); background: var(--button-bg); color: var(--text-color); font-weight:600; border:none; cursor:pointer; }
-    .modal-button:hover { background-color: var(--button-hover); }
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(5px);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .modal-content {
+      background-color: var(--surface-color);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-color);
+      padding: 24px 26px;
+      border-radius: calc(var(--border-radius) + 4px);
+      width: 100%;
+      max-width: 480px;
+      box-shadow: var(--shadow-lg);
+      animation: popUp 0.2s ease-out;
+      position: relative;
+    }
+
+    .modal.closing .modal-content {
+      animation: popDown 0.16s ease-in forwards;
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes popDown {
+      from { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 0; transform: translateY(8px) scale(0.97); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-right: 40px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.35em;
+      font-weight: 800;
+    }
+
+    .modal-body p {
+      color: var(--text-color);
+      line-height: 1.5;
+      font-size: 0.96em;
+    }
+
+    .close,
+    .back-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      cursor: pointer;
+      width: 34px;
+      height: 34px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 50%;
+      background-color: var(--button-bg);
+      border: 1px solid var(--border-subtle);
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .close:hover {
+      background-color: var(--button-hover);
+      border-color: rgba(255, 255, 255, 0.18);
+      transform: rotate(90deg);
+    }
+
+    .close:active {
+      transform: rotate(90deg) scale(0.94);
+    }
+
+    .back-btn:hover {
+      background-color: var(--button-hover);
+      border-color: rgba(255, 255, 255, 0.18);
+      transform: translateX(-2px);
+    }
+
+    .back-btn:active {
+      transform: translateX(-2px) scale(0.94);
+    }
+
+    .close img,
+    .back-btn img {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .modal-button {
+      display: block;
+      width: 100%;
+      margin: 10px 0;
+      padding: 12px 16px;
+      border-radius: var(--border-radius);
+      background: var(--button-bg);
+      color: var(--text-color);
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .modal-button:hover {
+      background-color: var(--button-hover);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    #pwaDownloadBtn {
+      display: block;
+      width: 100%;
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: var(--border-radius);
+      background: linear-gradient(135deg, #7e3bb0, #5b2885);
+      border: 1px solid rgba(186, 125, 235, 0.4);
+      color: #ffffff;
+      font-weight: 700;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    #pwaDownloadBtn:hover {
+      background: linear-gradient(135deg, #8e46c4, #693099);
+    }
 
     /* Preservation UI */
-    .preservation-row { display:flex; gap:10px; margin-top:10px; align-items:center; }
-    .preservation-row input[type="text"] { flex:1; padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.06); background:#111; color:var(--text-color); font-weight:600; }
-    .small-btn { padding:10px 12px; border-radius:8px; border:none; background:var(--button-bg); color:var(--text-color); cursor:pointer; font-weight:700; }
-    .small-btn:hover { background:var(--button-hover); }
-    .note { font-size:0.9em; opacity:0.85; margin-top:12px; line-height:1.3; }
+    .preservation-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .preservation-row input[type="text"] {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: #0f0f14;
+      color: var(--text-color);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .preservation-row input[type="text"]:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .small-btn {
+      flex: initial;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--button-bg);
+      color: var(--text-color);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .small-btn:hover {
+      background: var(--button-hover);
+    }
+
+    .note {
+      font-size: 0.88em;
+      color: var(--muted-text);
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    /* Preloader */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #0b0b0e;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      gap: 40px;
+      transition: opacity 0.8s ease;
+    }
+
+    .preloader-text {
+      position: relative;
+      font-size: 2.5em;
+      font-weight: 800;
+      font-family: monospace;
+      color: transparent;
+      -webkit-text-stroke: 1px #9c4dcc;
+      overflow: hidden;
+    }
+
+    .loading-text {
+      position: relative;
+      display: inline-block;
+    }
+
+    .loading-text::before {
+      content: "NoneUp";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 0%;
+      height: 100%;
+      color: #9c4dcc;
+      overflow: hidden;
+      white-space: nowrap;
+      animation: fillText 5s linear forwards;
+    }
+
+    @keyframes fillText {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    .cube {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      transform-style: preserve-3d;
+      animation: spin 3s infinite linear;
+    }
+
+    .side {
+      position: absolute;
+      width: 80px;
+      height: 80px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid #9c4dcc;
+      animation: cubeFill 5s linear forwards;
+    }
+
+    .front  { transform: rotateY(0deg) translateZ(40px); }
+    .back   { transform: rotateY(180deg) translateZ(40px); }
+    .right  { transform: rotateY(90deg) translateZ(40px); }
+    .left   { transform: rotateY(-90deg) translateZ(40px); }
+    .top    { transform: rotateX(90deg) translateZ(40px); }
+    .bottom { transform: rotateX(-90deg) translateZ(40px); }
+
+    @keyframes spin {
+      from { transform: rotateX(0) rotateY(0); }
+      to { transform: rotateX(360deg) rotateY(360deg); }
+    }
+
+    @keyframes cubeFill {
+      0% { background: rgba(255, 255, 255, 0.05); }
+      100% { background: #9c4dcc; }
+    }
   </style>
 
   <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-P5Z64XBXVQ"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-P5Z64XBXVQ');
-</script>
-  
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-P5Z64XBXVQ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-P5Z64XBXVQ');
+  </script>
 </head>
 <body>
   <div class="game-container">
@@ -120,12 +609,19 @@
     <!-- Модалки -->
     <div id="newsModal" class="modal">
       <div class="modal-content">
-        <span class="close" id="closeNews">&times;</span>
-        <h2 style="text-align:center">Last news:</h2>
-        <p>• Added settings button.</p>
-        <p>• Added Preservation (save/restore code).</p>
-        <p>• Minor UI fixes.</p>
-        <h5 style="text-align:center; margin-top:12px">Version: 1.3.6</h5>
+        <span class="close" id="closeNews" role="button" aria-label="Close">
+          <img src="close.png" alt="Close">
+        </span>
+        <div class="modal-header">
+          <h2>Last news</h2>
+        </div>
+        <div class="modal-body">
+          <p>• Added Language submenu in Settings (English / Українська).</p>
+          <p>• Updated UI styling and modal animations.</p>
+          <p>• Added close.png and back.png navigation in Settings.</p>
+          <p>• Fixed WASD movement while typing save codes or in modals.</p>
+          <p class="note" style="text-align:center; margin-top:14px;">Version: 1.3.9</p>
+        </div>
       </div>
     </div>
 
@@ -133,7 +629,9 @@
       <div class="modal-content">
         <div class="modal-header">
           <h2>Settings</h2>
-          <span class="close" id="closeSettings">&times;</span>
+          <span class="close" id="closeSettings" role="button" aria-label="Close">
+            <img src="close.png" alt="Close">
+          </span>
         </div>
         <div class="modal-body">
           <button class="modal-button" id="rulesBtn">Rules</button>
@@ -147,19 +645,21 @@
       <div class="modal-content">
         <div class="modal-header">
           <h2>Rules</h2>
-          <span class="close" id="closeRules">&times;</span>
+          <span class="back-btn" id="backFromRules" role="button" aria-label="Back to settings">
+            <img src="back.png" alt="Back">
+          </span>
         </div>
         <div class="modal-body">
           <p>➤ Game Basics<br>
 • Board: 4×4 grid with numbered tiles<br>
 • Goal: Combine tiles to create 2048 (or aim higher!)<br>
-• Controls: Swipe (↑ ↓ ← →) to move all tiles at once.<br>
+• Controls: Swipe (↑ ↓ ← →) or WASD to move all tiles at once.<br>
 ➤ How It Works<br>
 • Start: Two tiles (2 or 4) appear randomly<br>
-• Move: Swipe in any direction—tiles slide until they hit the edge or another tile<br>
+• Move: Slide in any direction—tiles move until they hit the edge or another tile<br>
 • Merge: When two identical tiles collide, they fuse into one (2+2=4, 4+4=8, etc.)<br>
 • New Tile: After every move, a new 2 or 4 spawns in an empty spot<br>
-• Game Over: When the grid is full and no moves remain, it's game over<br></p>
+• Game Over: When the grid is full and no moves remain, it's game over</p>
         </div>
       </div>
     </div>
@@ -168,23 +668,43 @@
       <div class="modal-content">
         <div class="modal-header">
           <h2>How to download?</h2>
-          <span class="close" id="closeDownload">&times;</span>
+          <span class="back-btn" id="backFromDownload" role="button" aria-label="Back to settings">
+            <img src="back.png" alt="Back">
+          </span>
         </div>
         <div class="modal-body">
-          <p>To install this website as an app:<br>
+          <p id="downloadModalText">To install this website as an app:<br>
           1. Open the site in your browser.<br>
           2. Tap “Share” or “⋮” → “Add to Home Screen”.<br>
           3. Done — the site is now like an app.</p>
+          <button type="button" id="pwaDownloadBtn">Download</button>
+          <p id="pwaDownloadStatus" class="note"></p>
         </div>
       </div>
     </div>
 
-    <!-- Preservation modal -->
+    <div class="modal" id="languageModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="languageModalTitle">Language</h2>
+          <span class="back-btn" id="backFromLanguage" role="button" aria-label="Back to settings">
+            <img src="back.png" alt="Back">
+          </span>
+        </div>
+        <div class="modal-body">
+          <button class="modal-button" id="selectLangEnBtn">English</button>
+          <button class="modal-button" id="selectLangUkBtn">Українська</button>
+        </div>
+      </div>
+    </div>
+
     <div class="modal" id="preservationModal">
       <div class="modal-content">
         <div class="modal-header">
           <h2>Preservation</h2>
-          <span class="close" id="closePreservation">&times;</span>
+          <span class="back-btn" id="backFromPreservation" role="button" aria-label="Back to settings">
+            <img src="back.png" alt="Back">
+          </span>
         </div>
         <div class="modal-body">
           <p class="note">This code represents your <strong>BEST</strong> score. Copy it and paste on another device to restore your record.</p>
@@ -193,8 +713,6 @@
             <input type="text" id="saveCodeOutput" readonly placeholder="Your save code will appear here">
             <button class="small-btn" id="copySaveBtn">Copy</button>
           </div>
-
-          <div style="height:10px"></div>
 
           <div class="preservation-row">
             <input type="text" id="saveCodeInput" placeholder="Paste code here to load">
@@ -207,15 +725,14 @@
       </div>
     </div>
 
-    <!-- Confirm new game -->
     <div id="confirmNewGameModal" class="modal">
       <div class="modal-content">
-        <div class="modal-text">
+        <div class="modal-header">
           <h2>Are you sure you want to start a new game?</h2>
-          <div style="display: flex; justify-content: center; gap: 20px; margin-top: 20px;">
-            <button id="confirmNewGameBtn">Yes</button>
-            <button id="denyNewGameBtn">No</button>
-          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 18px;">
+          <button id="confirmNewGameBtn">Yes</button>
+          <button id="denyNewGameBtn">No</button>
         </div>
       </div>
     </div>
@@ -229,10 +746,22 @@
     </div>
   </div>
 
+  <!-- Preloader -->
+  <div id="preloader">
+    <div class="preloader-text">
+      <span class="loading-text">NoneUp</span>
+    </div>
+    <div class="cube">
+      <div class="side front"></div>
+      <div class="side back"></div>
+      <div class="side left"></div>
+      <div class="side right"></div>
+      <div class="side top"></div>
+      <div class="side bottom"></div>
+    </div>
+  </div>
+
   <script>
-    /* -------------------------
-       Core game variables
-    -------------------------*/
     const grid = document.getElementById('grid');
     const scoreEl = document.getElementById('score');
     const bestEl = document.getElementById('best');
@@ -241,6 +770,291 @@
     const gameOverEl = document.getElementById('gameOver');
     const gameOverText = document.getElementById('gameOverText');
     const centerMessage = document.getElementById('centerMessage');
+
+    const newsBtn = document.getElementById('newsBtn');
+    const newsModal = document.getElementById('newsModal');
+    const closeNews = document.getElementById('closeNews');
+
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsModal = document.getElementById('settingsModal');
+    const closeSettings = document.getElementById('closeSettings');
+
+    const rulesBtn = document.getElementById('rulesBtn');
+    const rulesModal = document.getElementById('rulesModal');
+    const backFromRules = document.getElementById('backFromRules');
+
+    const howDownloadBtn = document.getElementById('howDownloadBtn');
+    const howDownloadModal = document.getElementById('howDownloadModal');
+    const backFromDownload = document.getElementById('backFromDownload');
+    const pwaDownloadBtn = document.getElementById('pwaDownloadBtn');
+    const pwaDownloadStatus = document.getElementById('pwaDownloadStatus');
+    const downloadModalText = document.getElementById('downloadModalText');
+
+    const preservationBtn = document.getElementById('preservationBtn');
+    const preservationModal = document.getElementById('preservationModal');
+    const backFromPreservation = document.getElementById('backFromPreservation');
+
+    const languageModal = document.getElementById('languageModal');
+    const backFromLanguage = document.getElementById('backFromLanguage');
+    const selectLangEnBtn = document.getElementById('selectLangEnBtn');
+    const selectLangUkBtn = document.getElementById('selectLangUkBtn');
+
+    const confirmNewGameModal = document.getElementById('confirmNewGameModal');
+    const confirmNewGameBtn = document.getElementById('confirmNewGameBtn');
+    const denyNewGameBtn = document.getElementById('denyNewGameBtn');
+
+    const saveCodeOutput = document.getElementById('saveCodeOutput');
+    const copySaveBtn = document.getElementById('copySaveBtn');
+    const saveCodeInput = document.getElementById('saveCodeInput');
+    const loadSaveBtn = document.getElementById('loadSaveBtn');
+    const presMessage = document.getElementById('presMessage');
+
+    const I18N = {
+      en: {
+        scoreTitle: 'SCORE',
+        bestTitle: 'BEST',
+        newGame: 'New game',
+        news: 'News',
+        settings: 'Settings',
+        rules: 'Rules',
+        howDownload: 'How download?',
+        pwaDownload: 'Download',
+        pwaInstalled: 'PWA is already installed on this device ✔',
+        pwaAccepted: 'PWA installation started ✔',
+        pwaManualHint: 'Browser did not open auto-prompt: use browser menu → "Install app" / "Add to Home Screen".',
+        preservation: 'Preservation',
+        language: 'Language',
+        langEnLabel: 'English',
+        langUkLabel: 'Українська',
+        lastNewsTitle: 'Last news',
+        newsItems: [
+          '• Added Language submenu in Settings (English / Українська).',
+          '• Updated UI styling and modal animations.',
+          '• Added close.png and back.png navigation in Settings.',
+          '• Fixed WASD movement while typing save codes or in modals.'
+        ],
+        version: 'Version: 1.3.9',
+        rulesTitle: 'Rules',
+        rulesHtml: `➤ Game Basics<br>
+• Board: 4×4 grid with numbered tiles<br>
+• Goal: Combine tiles to create 2048 (or aim higher!)<br>
+• Controls: Swipe (↑ ↓ ← →) or WASD to move all tiles at once.<br>
+➤ How It Works<br>
+• Start: Two tiles (2 or 4) appear randomly<br>
+• Move: Slide in any direction—tiles move until they hit the edge or another tile<br>
+• Merge: When two identical tiles collide, they fuse into one (2+2=4, 4+4=8, etc.)<br>
+• New Tile: After every move, a new 2 or 4 spawns in an empty spot<br>
+• Game Over: When the grid is full and no moves remain, it's game over`,
+        downloadTitle: 'How to download?',
+        downloadHtml: `To install this website as a PWA app on PC or phone:<br>
+1. Open the site in Chrome, Edge, or Safari.<br>
+2. Click <strong>Download</strong> below or use browser menu → “Install app” / “Add to Home Screen”.<br>
+3. Done — the app will open in its own window.`,
+        preservationNote: 'This code represents your <strong>BEST</strong> score. Copy it and paste on another device to restore your record.',
+        saveCodePlaceholder: 'Your save code will appear here',
+        loadCodePlaceholder: 'Paste code here to load',
+        copy: 'Copy',
+        load: 'Load',
+        codeFormat: 'Code format: <strong>NUP-XXXXXXC</strong> (6 chars payload + 1 checksum). Example: <em>NUP-00A1FZQ</em>',
+        copiedMsg: 'Code copied to clipboard ✔',
+        copiedFallbackMsg: 'Code copied (fallback) ✔',
+        loadedMsg: 'Save loaded. Your BEST updated. ✔',
+        errEmpty: 'Empty code',
+        errPrefix: 'Bad prefix',
+        errLength: 'Bad code length',
+        errChars: 'Invalid characters',
+        errChecksum: 'Checksum mismatch',
+        errPrefixLabel: 'Error: ',
+        confirmNewGameTitle: 'Are you sure you want to start a new game?',
+        yes: 'Yes',
+        no: 'No',
+        gameOver: 'Game Over!',
+        tryAgain: 'Try Again',
+        loseMsg: 'LOSE!'
+      },
+      uk: {
+        scoreTitle: 'РАХУНОК',
+        bestTitle: 'РЕКОРД',
+        newGame: 'Нова гра',
+        news: 'Новини',
+        settings: 'Налаштування',
+        rules: 'Правила',
+        howDownload: 'Як завантажити?',
+        pwaDownload: 'Завантажити',
+        pwaInstalled: 'PWA вже встановлено на цьому пристрої ✔',
+        pwaAccepted: 'Встановлення PWA запущено ✔',
+        pwaManualHint: 'Браузер не відкрив вікно автоматично: скористайтеся меню браузера → «Встановити додаток» / «Додати на початковий екран».',
+        preservation: 'Збереження',
+        language: 'Мова',
+        langEnLabel: 'English',
+        langUkLabel: 'Українська',
+        lastNewsTitle: 'Останні новини',
+        newsItems: [
+          '• Додано підкатегорію «Мова» в налаштуваннях (English / Українська).',
+          '• Оновлено стиль інтерфейсу та анімації вікон.',
+          '• Додано навігацію через close.png та back.png у налаштуваннях.',
+          '• Виправлено рух WASD під час введення коду та у вікнах.'
+        ],
+        version: 'Версія: 1.3.9',
+        rulesTitle: 'Правила',
+        rulesHtml: `➤ Основи гри<br>
+• Поле: сітка 4×4 з пронумерованими плитками<br>
+• Мета: об’єднуйте плитки, щоб отримати 2048 (або ще більше!)<br>
+• Керування: свайпи (↑ ↓ ← →) або WASD для переміщення всіх плиток одразу.<br>
+➤ Як це працює<br>
+• Старт: випадково з’являються дві плитки (2 або 4)<br>
+• Хід: плитки ковзають у вибраному напрямку до краю або іншої плитки<br>
+• Злиття: однакові плитки під час зіткнення об’єднуються (2+2=4, 4+4=8 тощо)<br>
+• Нова плитка: після кожного ходу в порожній клітинці з’являється 2 або 4<br>
+• Кінець гри: коли поле заповнене і немає доступних ходів, гра завершується`,
+        downloadTitle: 'Як завантажити?',
+        downloadHtml: `Щоб встановити сайт як PWA-додаток на ПК чи телефон:<br>
+1. Відкрийте гру в Chrome, Edge або Safari.<br>
+2. Натисніть <strong>Завантажити</strong> нижче або в меню браузера → «Встановити додаток» / «Додати на початковий екран».<br>
+3. Готово — додаток запускатиметься в окремому вікні.`,
+        preservationNote: 'Цей код зберігає ваш <strong>РЕКОРД</strong>. Скопіюйте його та вставте на іншому пристрої, щоб відновити результат.',
+        saveCodePlaceholder: 'Тут з’явиться ваш код збереження',
+        loadCodePlaceholder: 'Вставте код для завантаження',
+        copy: 'Копіювати',
+        load: 'Завантажити',
+        codeFormat: 'Формат коду: <strong>NUP-XXXXXXC</strong> (6 символів даних + 1 контрольний). Приклад: <em>NUP-00A1FZQ</em>',
+        copiedMsg: 'Код скопійовано в буфер обміну ✔',
+        copiedFallbackMsg: 'Код скопійовано ✔',
+        loadedMsg: 'Збереження завантажено. Рекорд оновлено. ✔',
+        errEmpty: 'Порожній код',
+        errPrefix: 'Невірний префікс',
+        errLength: 'Невірна довжина коду',
+        errChars: 'Неприпустимі символи',
+        errChecksum: 'Помилка контрольної суми',
+        errPrefixLabel: 'Помилка: ',
+        confirmNewGameTitle: 'Ви впевнені, що хочете почати нову гру?',
+        yes: 'Так',
+        no: 'Ні',
+        gameOver: 'Гру завершено!',
+        tryAgain: 'Ще раз',
+        loseMsg: 'ПРОГРАШ!'
+      }
+    };
+
+    let currentLang = localStorage.getItem('lang2048') === 'uk' ? 'uk' : 'en';
+    let lastPresErrorKey = null;
+    let lastPresStatusKey = null;
+    let deferredInstallPrompt = null;
+
+    function isRunningAsPwa() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const t = I18N[currentLang] || I18N.en;
+      if (pwaDownloadStatus) pwaDownloadStatus.textContent = t.pwaInstalled;
+    });
+
+    function ensureLanguageButton() {
+      const settingsBody = settingsModal.querySelector('.modal-body');
+      if (!settingsBody || document.getElementById('languageBtn')) return;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'modal-button';
+      btn.id = 'languageBtn';
+      btn.addEventListener('click', () => openFromSettings(languageModal));
+      settingsBody.appendChild(btn);
+    }
+
+    function applyLanguage(lang) {
+      const t = I18N[lang] || I18N.en;
+      document.documentElement.lang = lang === 'uk' ? 'uk' : 'en';
+
+      const scoreTitles = document.querySelectorAll('.score-title');
+      if (scoreTitles[0]) scoreTitles[0].textContent = t.scoreTitle;
+      if (scoreTitles[1]) scoreTitles[1].textContent = t.bestTitle;
+
+      newGameBtn.textContent = t.newGame;
+      newsBtn.textContent = t.news;
+      settingsBtn.textContent = t.settings;
+
+      const newsHeader = newsModal.querySelector('.modal-header h2');
+      const newsBody = newsModal.querySelector('.modal-body');
+      if (newsHeader) newsHeader.textContent = t.lastNewsTitle;
+      if (newsBody) {
+        newsBody.innerHTML =
+          t.newsItems.map(line => `<p>${line}</p>`).join('') +
+          `<p class="note" style="text-align:center; margin-top:14px;">${t.version}</p>`;
+      }
+
+      const settingsHeader = settingsModal.querySelector('.modal-header h2');
+      const langMenuBtn = document.getElementById('languageBtn');
+      if (settingsHeader) settingsHeader.textContent = t.settings;
+      rulesBtn.textContent = t.rules;
+      howDownloadBtn.textContent = t.howDownload;
+      preservationBtn.textContent = t.preservation;
+      if (langMenuBtn) langMenuBtn.textContent = t.language;
+
+      const langModalHeader = languageModal && languageModal.querySelector('.modal-header h2');
+      if (langModalHeader) langModalHeader.textContent = t.language;
+
+      const activeStyle = 'background:linear-gradient(135deg,#7e3bb0,#5b2885); color:#ffffff; border-color:rgba(186,125,235,0.45);';
+      const inactiveStyle = 'background:var(--button-bg); color:var(--text-color); border-color:var(--border-subtle);';
+      if (selectLangEnBtn) {
+        selectLangEnBtn.textContent = t.langEnLabel;
+        selectLangEnBtn.style.cssText = lang === 'en' ? activeStyle : inactiveStyle;
+      }
+      if (selectLangUkBtn) {
+        selectLangUkBtn.textContent = t.langUkLabel;
+        selectLangUkBtn.style.cssText = lang === 'uk' ? activeStyle : inactiveStyle;
+      }
+
+      const rulesHeader = rulesModal.querySelector('.modal-header h2');
+      const rulesText = rulesModal.querySelector('.modal-body p');
+      if (rulesHeader) rulesHeader.textContent = t.rulesTitle;
+      if (rulesText) rulesText.innerHTML = t.rulesHtml;
+
+      const downloadHeader = howDownloadModal.querySelector('.modal-header h2');
+      if (downloadHeader) downloadHeader.textContent = t.downloadTitle;
+      if (downloadModalText) downloadModalText.innerHTML = t.downloadHtml;
+      if (pwaDownloadBtn) pwaDownloadBtn.textContent = t.pwaDownload;
+
+      const presHeader = preservationModal.querySelector('.modal-header h2');
+      const presNotes = preservationModal.querySelectorAll('.modal-body > .note');
+      if (presHeader) presHeader.textContent = t.preservation;
+      if (presNotes[0]) presNotes[0].innerHTML = t.preservationNote;
+      if (presNotes[2]) presNotes[2].innerHTML = t.codeFormat;
+
+      saveCodeOutput.placeholder = t.saveCodePlaceholder;
+      saveCodeInput.placeholder = t.loadCodePlaceholder;
+      copySaveBtn.textContent = t.copy;
+      loadSaveBtn.textContent = t.load;
+
+      if (lastPresErrorKey) {
+        presMessage.textContent = t.errPrefixLabel + (t[lastPresErrorKey] || lastPresErrorKey);
+      } else if (lastPresStatusKey) {
+        presMessage.textContent = t[lastPresStatusKey] || '';
+      }
+
+      const confirmHeader = confirmNewGameModal.querySelector('.modal-header h2');
+      if (confirmHeader) confirmHeader.textContent = t.confirmNewGameTitle;
+      confirmNewGameBtn.textContent = t.yes;
+      denyNewGameBtn.textContent = t.no;
+
+      gameOverText.textContent = t.gameOver;
+      tryAgainBtn.textContent = t.tryAgain;
+      if (centerMessage.classList.contains('show')) {
+        centerMessage.textContent = t.loseMsg;
+      }
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang === 'uk' ? 'uk' : 'en';
+      localStorage.setItem('lang2048', currentLang);
+      applyLanguage(currentLang);
+    }
 
     let tiles = [];
     let score = 0;
@@ -252,6 +1066,8 @@
 
     function initGame() {
       createGrid();
+      ensureLanguageButton();
+      applyLanguage(currentLang);
       startGame();
       setupEventListeners();
     }
@@ -260,6 +1076,7 @@
       grid.innerHTML = '';
       tiles = [];
       grid.appendChild(centerMessage);
+      grid.appendChild(gameOverEl);
       for (let i = 0; i < 16; i++) {
         const cell = document.createElement('div');
         cell.classList.add('tile');
@@ -271,7 +1088,8 @@
     }
 
     function showCenterMessage(text) {
-      centerMessage.textContent = text;
+      const t = I18N[currentLang] || I18N.en;
+      centerMessage.textContent = text || t.loseMsg;
       centerMessage.className = 'center-message show lose-message';
       setTimeout(() => centerMessage.classList.remove('show'), 2000);
     }
@@ -281,15 +1099,22 @@
       isGameOver = false;
       updateScore();
       clearGrid();
-      addRandomTile(); addRandomTile();
+      addRandomTile();
+      addRandomTile();
       gameOverEl.classList.remove('show');
     }
 
     function clearGrid() {
-      tiles.forEach(tile => { tile.textContent = ''; tile.dataset.value = ''; tile.className = 'tile'; });
+      tiles.forEach(tile => {
+        tile.textContent = '';
+        tile.dataset.value = '';
+        tile.className = 'tile';
+      });
     }
 
-    function getEmptyTiles() { return tiles.filter(t => t.textContent === ''); }
+    function getEmptyTiles() {
+      return tiles.filter(t => t.textContent === '');
+    }
 
     function addRandomTile() {
       const empty = getEmptyTiles();
@@ -299,10 +1124,12 @@
       tile.textContent = value;
       tile.dataset.value = value;
       tile.classList.add('new-tile');
-      setTimeout(()=> tile.classList.remove('new-tile'), 100);
+      setTimeout(() => tile.classList.remove('new-tile'), 160);
     }
 
-    function getGridValues() { return tiles.map(t => parseInt(t.textContent) || 0); }
+    function getGridValues() {
+      return tiles.map(t => parseInt(t.textContent) || 0);
+    }
 
     function updateGridValues(values) {
       values.forEach((v, i) => {
@@ -324,21 +1151,33 @@
       for (let i = 0; i < 4; i++) {
         let line = [];
         for (let j = 0; j < 4; j++) {
-          const idx = direction === 'left' ? i*4 + j : direction === 'right' ? i*4 + (3-j) : direction === 'up' ? j*4 + i : (3-j)*4 + i;
+          const idx = direction === 'left'
+            ? i * 4 + j
+            : direction === 'right'
+              ? i * 4 + (3 - j)
+              : direction === 'up'
+                ? j * 4 + i
+                : (3 - j) * 4 + i;
           line.push(values[idx]);
         }
         let filtered = line.filter(v => v !== 0);
         for (let j = 0; j < filtered.length; j++) {
-          if (j < filtered.length - 1 && filtered[j] === filtered[j+1]) {
+          if (j < filtered.length - 1 && filtered[j] === filtered[j + 1]) {
             filtered[j] *= 2;
             scoreIncrease += filtered[j];
-            filtered.splice(j+1,1);
+            filtered.splice(j + 1, 1);
           }
         }
         while (filtered.length < 4) filtered.push(0);
-        if (line.some((v,j)=> v !== filtered[j])) moved = true;
+        if (line.some((v, j) => v !== filtered[j])) moved = true;
         for (let j = 0; j < 4; j++) {
-          const idx = direction === 'left' ? i*4 + j : direction === 'right' ? i*4 + (3-j) : direction === 'up' ? j*4 + i : (3-j)*4 + i;
+          const idx = direction === 'left'
+            ? i * 4 + j
+            : direction === 'right'
+              ? i * 4 + (3 - j)
+              : direction === 'up'
+                ? j * 4 + i
+                : (3 - j) * 4 + i;
           newValues[idx] = filtered[j];
         }
       }
@@ -347,8 +1186,14 @@
         updateGridValues(newValues);
         score += scoreIncrease;
         updateScore();
-        setTimeout(()=> { addRandomTile(); checkGameOver(); isAnimating = false; }, 150);
-      } else { isAnimating = false; }
+        setTimeout(() => {
+          addRandomTile();
+          checkGameOver();
+          isAnimating = false;
+        }, 150);
+      } else {
+        isAnimating = false;
+      }
     }
 
     function updateScore() {
@@ -357,7 +1202,6 @@
         best = score;
         bestEl.textContent = best;
         localStorage.setItem('best2048', best);
-        // update preservation output when best changes
         updatePreservationOutput();
       }
     }
@@ -369,39 +1213,140 @@
       let canMove = false;
       for (let i = 0; i < 4 && !canMove; i++) {
         for (let j = 0; j < 3; j++) {
-          const idx = i*4 + j;
-          if (values[idx] === values[idx+1]) { canMove = true; break; }
+          const idx = i * 4 + j;
+          if (values[idx] === values[idx + 1]) { canMove = true; break; }
         }
       }
       for (let j = 0; j < 4 && !canMove; j++) {
         for (let i = 0; i < 3; i++) {
-          const idx = i*4 + j;
-          if (values[idx] === values[idx+4]) { canMove = true; break; }
+          const idx = i * 4 + j;
+          if (values[idx] === values[idx + 4]) { canMove = true; break; }
         }
       }
       if (!canMove) endGame();
     }
 
     function endGame() {
+      const t = I18N[currentLang] || I18N.en;
       isGameOver = true;
-      showCenterMessage('LOSE!');
-      gameOverText.textContent = 'Game Over!';
+      showCenterMessage(t.loseMsg);
+      gameOverText.textContent = t.gameOver;
       gameOverEl.classList.add('show');
-      setTimeout(()=> {
-        if (isGameOver) { gameOverEl.classList.remove('show'); setTimeout(startGame,300); }
+      setTimeout(() => {
+        if (isGameOver) {
+          gameOverEl.classList.remove('show');
+          setTimeout(startGame, 300);
+        }
       }, 2000);
+    }
+
+    function isModalVisible(modal) {
+      return Boolean(modal) && getComputedStyle(modal).display === 'flex';
+    }
+
+    function isModalOpen() {
+      return Array.from(document.querySelectorAll('.modal'))
+        .some(modal => getComputedStyle(modal).display === 'flex');
+    }
+
+    function isTypingTarget(el) {
+      if (!el) return false;
+      const tag = el.tagName;
+      return tag === 'INPUT' || tag === 'TEXTAREA' || el.isContentEditable;
+    }
+
+    function openModal(modal) {
+      if (!modal) return;
+      modal.classList.remove('closing');
+      modal.style.display = 'flex';
+    }
+
+    function closeModal(modal, onAfterClose) {
+      if (!modal || !isModalVisible(modal) || modal.classList.contains('closing')) {
+        if (typeof onAfterClose === 'function') onAfterClose();
+        return;
+      }
+
+      const content = modal.querySelector('.modal-content');
+      modal.classList.add('closing');
+
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        modal.classList.remove('closing');
+        modal.style.display = 'none';
+        if (typeof onAfterClose === 'function') onAfterClose();
+      };
+
+      if (content) {
+        content.addEventListener('animationend', finish, { once: true });
+      }
+      setTimeout(finish, 220);
+    }
+
+    function openFromSettings(targetModal) {
+      closeModal(settingsModal, () => openModal(targetModal));
+    }
+
+    function returnToSettings(currentModal) {
+      closeModal(currentModal, () => openModal(settingsModal));
+    }
+
+    function handleEscapeKey() {
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+
+      if (isModalVisible(confirmNewGameModal)) {
+        closeModal(confirmNewGameModal);
+        return true;
+      }
+      if (isModalVisible(newsModal)) {
+        closeModal(newsModal);
+        return true;
+      }
+
+      const subModals = [rulesModal, howDownloadModal, preservationModal, languageModal];
+      for (const subModal of subModals) {
+        if (isModalVisible(subModal)) {
+          returnToSettings(subModal);
+          return true;
+        }
+      }
+
+      if (isModalVisible(settingsModal)) {
+        closeModal(settingsModal);
+        return true;
+      }
+
+      return false;
     }
 
     function setupEventListeners() {
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') move('left');
-        else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') move('right');
-        else if (e.key === 'ArrowUp' || e.key.toLowerCase() === 'w') move('up');
-        else if (e.key === 'ArrowDown' || e.key.toLowerCase() === 's') move('down');
+        if (e.key === 'Escape') {
+          if (handleEscapeKey()) {
+            e.preventDefault();
+          }
+          return;
+        }
+
+        if (isTypingTarget(document.activeElement) || isModalOpen()) return;
+
+        const key = e.key.toLowerCase();
+        if (e.key === 'ArrowLeft' || key === 'a' || key === 'ф') move('left');
+        else if (e.key === 'ArrowRight' || key === 'd' || key === 'в') move('right');
+        else if (e.key === 'ArrowUp' || key === 'w' || key === 'ц') move('up');
+        else if (e.key === 'ArrowDown' || key === 's' || key === 'ы' || key === 'і') move('down');
       });
 
       let touchStartX, touchStartY;
-      grid.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; }, { passive:true });
+      grid.addEventListener('touchstart', (e) => {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
       grid.addEventListener('touchend', (e) => {
         if (!touchStartX || !touchStartY) return;
         const touchEndX = e.changedTouches[0].clientX;
@@ -409,257 +1354,192 @@
         const dx = touchEndX - touchStartX;
         const dy = touchEndY - touchStartY;
         if (Math.abs(dx) > Math.abs(dy)) {
-          if (dx > 50) move('right'); else if (dx < -50) move('left');
+          if (dx > 50) move('right');
+          else if (dx < -50) move('left');
         } else {
-          if (dy > 50) move('down'); else if (dy < -50) move('up');
+          if (dy > 50) move('down');
+          else if (dy < -50) move('up');
         }
         touchStartX = touchStartY = null;
-      }, { passive:true });
+      }, { passive: true });
 
-      newGameBtn.addEventListener('click', () => { confirmNewGameModal.style.display = 'flex'; });
-      tryAgainBtn.addEventListener('click', () => { gameOverEl.classList.remove('show'); setTimeout(startGame,300); });
+      newGameBtn.addEventListener('click', () => {
+        openModal(confirmNewGameModal);
+      });
+
+      tryAgainBtn.addEventListener('click', () => {
+        gameOverEl.classList.remove('show');
+        setTimeout(startGame, 300);
+      });
+
+      if (pwaDownloadBtn) {
+        pwaDownloadBtn.addEventListener('click', async () => {
+          const t = I18N[currentLang] || I18N.en;
+          if (isRunningAsPwa()) {
+            if (pwaDownloadStatus) pwaDownloadStatus.textContent = t.pwaInstalled;
+            return;
+          }
+          if (deferredInstallPrompt) {
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            if (pwaDownloadStatus) {
+              pwaDownloadStatus.textContent = choice && choice.outcome === 'accepted'
+                ? t.pwaAccepted
+                : t.pwaManualHint;
+            }
+            return;
+          }
+          if (pwaDownloadStatus) pwaDownloadStatus.textContent = t.pwaManualHint;
+        });
+      }
     }
 
-    // init
     initGame();
 
-    /* -------------------------
-       Simple modal handling
-    -------------------------*/
-    const newsBtn = document.getElementById('newsBtn');
-    const newsModal = document.getElementById('newsModal');
-    const closeNews = document.getElementById('closeNews');
+    /* Modals */
+    newsBtn.addEventListener('click', () => openModal(newsModal));
+    closeNews.addEventListener('click', () => closeModal(newsModal));
+    window.addEventListener('click', (e) => { if (e.target === newsModal) closeModal(newsModal); });
 
-    newsBtn.addEventListener('click', ()=> newsModal.style.display = 'flex');
-    closeNews.addEventListener('click', ()=> newsModal.style.display = 'none');
-    window.addEventListener('click', (e)=> { if (e.target === newsModal) newsModal.style.display = 'none'; });
+    settingsBtn.addEventListener('click', () => openModal(settingsModal));
+    closeSettings.addEventListener('click', () => closeModal(settingsModal));
+    window.addEventListener('click', (e) => { if (e.target === settingsModal) closeModal(settingsModal); });
 
-    const settingsBtn = document.getElementById('settingsBtn');
-    const settingsModal = document.getElementById('settingsModal');
-    const closeSettings = document.getElementById('closeSettings');
-    settingsBtn.addEventListener('click', ()=> settingsModal.style.display = 'flex');
-    closeSettings.addEventListener('click', ()=> settingsModal.style.display = 'none');
-    window.addEventListener('click', (e)=> { if (e.target === settingsModal) settingsModal.style.display = 'none'; });
+    rulesBtn.addEventListener('click', () => openFromSettings(rulesModal));
+    howDownloadBtn.addEventListener('click', () => {
+      if (pwaDownloadStatus) pwaDownloadStatus.textContent = '';
+      openFromSettings(howDownloadModal);
+    });
 
-    // rules/download
-    const rulesBtn = document.getElementById('rulesBtn'), rulesModal = document.getElementById('rulesModal'), closeRules = document.getElementById('closeRules');
-    const howDownloadBtn = document.getElementById('howDownloadBtn'), howDownloadModal = document.getElementById('howDownloadModal'), closeDownload = document.getElementById('closeDownload');
-    rulesBtn.addEventListener('click', ()=> { rulesModal.style.display = 'flex'; settingsModal.style.display = 'none'; });
-    howDownloadBtn.addEventListener('click', ()=> { howDownloadModal.style.display = 'flex'; settingsModal.style.display = 'none'; });
-    [closeRules, closeDownload].forEach(btn => btn.addEventListener('click', (e)=> e.target.closest('.modal').style.display = 'none'));
-    window.addEventListener('click', (e)=> { if (e.target === rulesModal) rulesModal.style.display = 'none'; if (e.target === howDownloadModal) howDownloadModal.style.display = 'none'; });
+    if (backFromRules) backFromRules.addEventListener('click', () => returnToSettings(rulesModal));
+    if (backFromDownload) backFromDownload.addEventListener('click', () => returnToSettings(howDownloadModal));
+    if (backFromPreservation) backFromPreservation.addEventListener('click', () => returnToSettings(preservationModal));
+    if (backFromLanguage) backFromLanguage.addEventListener('click', () => returnToSettings(languageModal));
 
-    // confirm new game modal
-    const confirmNewGameModal = document.getElementById('confirmNewGameModal');
-    const confirmNewGameBtn = document.getElementById('confirmNewGameBtn');
-    const denyNewGameBtn = document.getElementById('denyNewGameBtn');
-    confirmNewGameBtn.addEventListener('click', ()=> { confirmNewGameModal.style.display = 'none'; startGame(); });
-    denyNewGameBtn.addEventListener('click', ()=> { confirmNewGameModal.style.display = 'none'; });
-    window.addEventListener('click', (e)=> { if (e.target === confirmNewGameModal) confirmNewGameModal.style.display = 'none'; });
+    if (selectLangEnBtn) selectLangEnBtn.addEventListener('click', () => setLanguage('en'));
+    if (selectLangUkBtn) selectLangUkBtn.addEventListener('click', () => setLanguage('uk'));
 
-    /* -------------------------
-       Preservation: encode/decode best -> code
-       Format: NUP-<6chars payload><1char checksum>
-       payload = base36(best) padded to 6 (uppercase)
-       checksum = base36( (digitSum(best) + best%97) % 36 )
-    -------------------------*/
-    const preservationBtn = document.getElementById('preservationBtn');
-    const preservationModal = document.getElementById('preservationModal');
-    const closePreservation = document.getElementById('closePreservation');
-    const saveCodeOutput = document.getElementById('saveCodeOutput');
-    const copySaveBtn = document.getElementById('copySaveBtn');
-    const saveCodeInput = document.getElementById('saveCodeInput');
-    const loadSaveBtn = document.getElementById('loadSaveBtn');
-    const presMessage = document.getElementById('presMessage');
+    window.addEventListener('click', (e) => {
+      if (e.target === rulesModal) returnToSettings(rulesModal);
+      if (e.target === howDownloadModal) returnToSettings(howDownloadModal);
+      if (e.target === preservationModal) returnToSettings(preservationModal);
+      if (e.target === languageModal) returnToSettings(languageModal);
+    });
 
+    confirmNewGameBtn.addEventListener('click', () => { closeModal(confirmNewGameModal, startGame); });
+    denyNewGameBtn.addEventListener('click', () => { closeModal(confirmNewGameModal); });
+    window.addEventListener('click', (e) => { if (e.target === confirmNewGameModal) closeModal(confirmNewGameModal); });
+
+    /* Preservation */
     function toBase36Pad(n, len) {
-      const s = n.toString(36).toUpperCase();
-      return s.padStart(len, '0');
+      return n.toString(36).toUpperCase().padStart(len, '0');
     }
-    function fromBase36(s) { return parseInt(s, 36); }
-    function digitSum(n) { return String(n).split('').reduce((a,c)=> a + parseInt(c||0,10), 0); }
-
+    function fromBase36(s) {
+      return parseInt(s, 36);
+    }
+    function digitSum(n) {
+      return String(n).split('').reduce((a, c) => a + parseInt(c || 0, 10), 0);
+    }
     function generateSaveCode(bestValue) {
-      // payload: base36(best) padded to 6
-      const payload = toBase36Pad(bestValue, 6); // supports best up to 36^6-1 (~2.17e9)
+      const payload = toBase36Pad(bestValue, 6);
       const chkVal = (digitSum(bestValue) + (bestValue % 97)) % 36;
       const checksum = toBase36Pad(chkVal, 1);
       return `NUP-${payload}${checksum}`;
     }
-
     function parseSaveCode(code) {
-      if (!code || typeof code !== 'string') return { ok:false, err:'Empty code' };
+      if (!code || typeof code !== 'string') return { ok: false, errKey: 'errEmpty' };
       code = code.trim().toUpperCase();
-      if (!code.startsWith('NUP-')) return { ok:false, err:'Bad prefix' };
+      if (!code.startsWith('NUP-')) return { ok: false, errKey: 'errPrefix' };
       const body = code.slice(4);
-      if (body.length !== 7) return { ok:false, err:'Bad code length' };
-      const payload = body.slice(0,6);
-      const checksum = body.slice(6,7);
-
-      if (!/^[0-9A-Z]{6}$/.test(payload) || !/^[0-9A-Z]$/.test(checksum)) return { ok:false, err:'Invalid characters' };
-
+      if (body.length !== 7) return { ok: false, errKey: 'errLength' };
+      const payload = body.slice(0, 6);
+      const checksum = body.slice(6, 7);
+      if (!/^[0-9A-Z]{6}$/.test(payload) || !/^[0-9A-Z]$/.test(checksum)) return { ok: false, errKey: 'errChars' };
       const decodedBest = fromBase36(payload);
       const expectedChk = toBase36Pad((digitSum(decodedBest) + (decodedBest % 97)) % 36, 1);
-
-      if (expectedChk !== checksum) return { ok:false, err:'Checksum mismatch' };
-      return { ok:true, best: decodedBest };
+      if (expectedChk !== checksum) return { ok: false, errKey: 'errChecksum' };
+      return { ok: true, best: decodedBest };
     }
-
     function updatePreservationOutput() {
-      // refresh displayed code
-      const code = generateSaveCode(best);
-      saveCodeOutput.value = code;
+      saveCodeOutput.value = generateSaveCode(best);
     }
 
-    preservationBtn.addEventListener('click', ()=> {
+    preservationBtn.addEventListener('click', () => {
       updatePreservationOutput();
+      lastPresErrorKey = null;
+      lastPresStatusKey = null;
       presMessage.textContent = '';
       saveCodeInput.value = '';
-      settingsModal.style.display = 'none';
-      preservationModal.style.display = 'flex';
+      openFromSettings(preservationModal);
     });
-    closePreservation.addEventListener('click', ()=> preservationModal.style.display = 'none');
-    window.addEventListener('click', (e)=> { if (e.target === preservationModal) preservationModal.style.display = 'none'; });
 
     copySaveBtn.addEventListener('click', async () => {
+      const t = I18N[currentLang] || I18N.en;
       const code = saveCodeOutput.value;
       if (!code) return;
       try {
         await navigator.clipboard.writeText(code);
-        presMessage.textContent = 'Code copied to clipboard ✔';
-      } catch(e) {
-        // fallback select
+        lastPresErrorKey = null;
+        lastPresStatusKey = 'copiedMsg';
+        presMessage.textContent = t.copiedMsg;
+      } catch (e) {
         saveCodeOutput.select();
         document.execCommand('copy');
-        presMessage.textContent = 'Code copied (fallback) ✔';
+        lastPresErrorKey = null;
+        lastPresStatusKey = 'copiedFallbackMsg';
+        presMessage.textContent = t.copiedFallbackMsg;
       }
-      setTimeout(()=> presMessage.textContent = '', 2500);
+      setTimeout(() => {
+        if (lastPresStatusKey === 'copiedMsg' || lastPresStatusKey === 'copiedFallbackMsg') {
+          lastPresStatusKey = null;
+          presMessage.textContent = '';
+        }
+      }, 2500);
     });
 
-    loadSaveBtn.addEventListener('click', ()=> {
+    loadSaveBtn.addEventListener('click', () => {
+      const t = I18N[currentLang] || I18N.en;
       const raw = saveCodeInput.value.trim();
       const res = parseSaveCode(raw);
       if (!res.ok) {
-        presMessage.textContent = 'Error: ' + res.err;
+        lastPresStatusKey = null;
+        lastPresErrorKey = res.errKey;
+        presMessage.textContent = t.errPrefixLabel + t[res.errKey];
         return;
       }
-      const incomingBest = res.best;
-      // apply: set best to incoming value (overwrite). You can change to Math.max(current,incoming) if prefer.
-      best = incomingBest;
+      best = res.best;
       localStorage.setItem('best2048', best);
       bestEl.textContent = best;
-      presMessage.textContent = 'Save loaded. Your BEST updated. ✔';
+      lastPresErrorKey = null;
+      lastPresStatusKey = 'loadedMsg';
+      presMessage.textContent = t.loadedMsg;
       updatePreservationOutput();
-      setTimeout(()=> presMessage.textContent = '', 3000);
+      setTimeout(() => {
+        if (lastPresStatusKey === 'loadedMsg') {
+          lastPresStatusKey = null;
+          presMessage.textContent = '';
+        }
+      }, 3000);
     });
 
-    // initialize preservation output on load
     updatePreservationOutput();
 
-    // service worker registration (kept as before)
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker && navigator.serviceWorker.register && navigator.serviceWorker.register('./service-worker.js')
+        navigator.serviceWorker.register('./service-worker.js')
           .then(reg => console.log('✅ Service Worker registered:', reg.scope))
           .catch(err => console.log('❌ SW error:', err));
       });
     }
-  </script>
 
-  <!-- preloader (unchanged) -->
-  <div id="preloader">
-    <div class="preloader-text">
-      <span class="loading-text">NoneUp</span>
-    </div>
-    <div class="cube">
-      <div class="side front"></div>
-      <div class="side back"></div>
-      <div class="side left"></div>
-      <div class="side right"></div>
-      <div class="side top"></div>
-      <div class="side bottom"></div>
-    </div>
-  </div>
-
-  <style>
-    #preloader { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #0d0d0d; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; gap: 40px; transition: opacity 1s ease; }
-    .preloader-text { position: relative; font-size: 2.5em; font-weight: bold; font-family: monospace; color: transparent; -webkit-text-stroke: 1px #9c4dcc; overflow: hidden; }
-    .loading-text { position: relative; display: inline-block; }
-    .loading-text::before { content: "NoneUp"; position: absolute; left: 0; top: 0; width: 0%; height: 100%; color: #9c4dcc; overflow: hidden; white-space: nowrap; animation: fillText 5s linear forwards; }
-    @keyframes fillText { from { width: 0%; } to { width: 100%; } }
-    .cube { position: relative; width: 80px; height: 80px; transform-style: preserve-3d; animation: spin 3s infinite linear; }
-    .side { position: absolute; width: 80px; height: 80px; background: rgba(255,255,255,0.05); border: 2px solid #9c4dcc; animation: cubeFill 5s linear forwards; }
-    .front  { transform: rotateY(0deg) translateZ(40px); }
-    .back   { transform: rotateY(180deg) translateZ(40px); }
-    .right  { transform: rotateY(90deg) translateZ(40px); }
-    .left   { transform: rotateY(-90deg) translateZ(40px); }
-    .top    { transform: rotateX(90deg) translateZ(40px); }
-    .bottom { transform: rotateX(-90deg) translateZ(40px); }
-    @keyframes spin { from { transform: rotateX(0) rotateY(0); } to { transform: rotateX(360deg) rotateY(360deg); } }
-    @keyframes cubeFill { 0% { background: rgba(255,255,255,0.05); } 100% { background: #9c4dcc; } }
-  </style>
-
-  <script>
     window.addEventListener("load", () => {
       const preloader = document.getElementById("preloader");
       setTimeout(() => {
         preloader.style.opacity = "0";
-        setTimeout(() => { preloader.style.display = "none"; }, 1000);
+        setTimeout(() => { preloader.style.display = "none"; }, 800);
       }, 5000);
     });
-
-    // ---------- Preservation ----------
-    function generateCode(score) {
-      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-      let hash = "";
-      for (let i = 0; i < 5; i++) {
-        hash += chars[Math.floor(Math.random() * chars.length)];
-      }
-      return "NUP-" + hash + "-" + btoa(score).replace(/=/g, "");
-    }
-
-    function decodeCode(code) {
-      try {
-        const parts = code.split("-");
-        const scorePart = parts[2];
-        return parseInt(atob(scorePart));
-      } catch {
-        return null;
-      }
-    }
-
-    function refreshCode() {
-      const code = generateCode(best);
-      document.getElementById("saveCode").textContent = code;
-    }
-
-    document.getElementById("preservationBtn").onclick = () => {
-      refreshCode();
-      preservationModal.style.display = "flex";
-    };
-
-    document.getElementById("closePreservation").onclick = () => {
-      preservationModal.style.display = "none";
-    };
-
-    document.getElementById("copyCodeBtn").onclick = () => {
-      const code = document.getElementById("saveCode").textContent;
-      navigator.clipboard.writeText(code);
-      alert("Code copied!");
-    };
-
-    document.getElementById("loadSaveBtn").onclick = () => {
-      const code = document.getElementById("loadInput").value.trim();
-      const value = decodeCode(code);
-      if (value && !isNaN(value)) {
-        best = Math.max(best, value);
-        localStorage.setItem("best", best);
-        bestEl.textContent = best;
-        alert("Save loaded!");
-      } else {
-        alert("Invalid code!");
-      }
-    };
   </script>
 </body>
 </html>
